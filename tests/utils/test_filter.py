@@ -17,6 +17,7 @@ import logging  # Logger
 
 # Local imports
 from mapillary.utils.filter import pipeline  # Pipeline
+from mapillary.utils.filter import filter_values
 from tests.conftest import data  # Data as fixture
 
 logger = logging.getLogger(__name__)
@@ -97,3 +98,47 @@ def test_pipeline_haversine_dist(data: dict, operation, expected):
         len(actual) != len(fetched_data["features"])
         or len(fetched_data["features"]) == 0
     ), f"{test_that} failed, got {actual}"
+
+
+def _features(*vals):
+    return [{"properties": {"value": v}} for v in vals]
+
+
+@pytest.mark.parametrize(
+    "values, expected",
+    [
+        (["object--street-light"], ["object--street-light"]),
+        (
+            ["object--support--*"],
+            ["object--support--pole", "object--support--utility-pole"],
+        ),
+        (["*--pole"], ["object--support--pole"]),
+        (["*street*"], ["object--street-light"]),
+        (
+            ["object--support--pole", "object--street-*"],
+            ["object--support--pole", "object--street-light"],
+        ),
+        (["object--support--"], []),
+        (["object.support.*"], []),
+        ([], []),
+    ],
+)
+def test_filter_values_wildcard(values, expected):
+    data = _features(
+        "object--support--pole",
+        "object--support--utility-pole",
+        "object--street-light",
+        "regulatory--stop--g1",
+    )
+    result = [f["properties"]["value"] for f in filter_values(data, values)]
+    assert result == expected
+
+
+def test_filter_values_non_string_property():
+    data = [
+        {"properties": {"value": None}},
+        {"properties": {}},
+        {"properties": {"value": 5}},
+    ]
+    assert filter_values(data, ["*"]) == []
+    assert filter_values(data, [5]) == [data[2]]

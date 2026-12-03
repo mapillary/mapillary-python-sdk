@@ -12,6 +12,7 @@ This module contains the filter utilies for high level filtering logic
 """
 
 import logging
+import re
 
 import haversine
 from geojson import Feature, Point
@@ -255,7 +256,9 @@ def filter_values(data: list, values: list, property: str = "value") -> list:
     :param data: The data to be filtered
     :type data: dict
 
-    :param values: A list of values to filter by
+    :param values: A list of values to filter by. A ``*`` in a string value
+        matches any run of characters, e.g. ``object--support--*``.
+        Values without ``*`` must match exactly.
     :type values: list
 
     :param property: The specific parameter to look into
@@ -265,9 +268,19 @@ def filter_values(data: list, values: list, property: str = "value") -> list:
     :rtype: dict
     """
 
-    return [
-        feature for feature in data if feature["properties"].get(property) in values
+    exact = [v for v in values if not (isinstance(v, str) and "*" in v)]
+    patterns = [
+        re.compile(".*".join(re.escape(part) for part in v.split("*")) + r"\Z", re.S)
+        for v in values
+        if isinstance(v, str) and "*" in v
     ]
+
+    def matches(candidate) -> bool:
+        if candidate in exact:
+            return True
+        return isinstance(candidate, str) and any(p.match(candidate) for p in patterns)
+
+    return [feature for feature in data if matches(feature["properties"].get(property))]
 
 
 def existed_at(data: list, existed_at: str) -> list:
