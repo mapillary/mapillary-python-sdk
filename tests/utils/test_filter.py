@@ -12,6 +12,8 @@ For testing the functions under mapillary/utils/filter.py
 """
 
 # Package imports
+import time
+
 import pytest
 import logging  # Logger
 
@@ -121,6 +123,18 @@ def _features(*vals):
         (["object--support--"], []),
         (["object.support.*"], []),
         ([], []),
+        (
+            ["*"],
+            [
+                "object--support--pole",
+                "object--support--utility-pole",
+                "object--street-light",
+                "regulatory--stop--g1",
+            ],
+        ),
+        (["object--**--pole"], ["object--support--pole"]),
+        (["object--support--pole*pole"], []),
+        (["object--support--utility-pole*pole"], []),
     ],
 )
 def test_filter_values_wildcard(values, expected):
@@ -142,3 +156,18 @@ def test_filter_values_non_string_property():
     ]
     assert filter_values(data, ["*"]) == []
     assert filter_values(data, [5]) == [data[2]]
+
+
+def test_filter_values_wildcard_prefix_and_suffix_do_not_overlap():
+    data = _features("aba", "abba", "ab")
+    result = [f["properties"]["value"] for f in filter_values(data, ["ab*ba"])]
+    assert result == ["abba"]
+
+
+def test_filter_values_wildcard_near_miss_is_linear():
+    # Many wildcards against a long near-miss: a backtracking matcher blows up here
+    data = _features("a" * 5000)
+    start = time.perf_counter()
+    result = filter_values(data, ["a*" * 30 + "b"])
+    assert result == []
+    assert time.perf_counter() - start < 1
