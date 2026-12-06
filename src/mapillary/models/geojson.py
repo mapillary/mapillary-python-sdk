@@ -207,6 +207,11 @@ class Geometry:
                 options=["dict"],
             )
 
+        if not geometry:
+            self.type = None
+            self.coordinates = None
+            return
+
         # Setting the type of the selected geometry
         self.type: str = geometry["type"]
 
@@ -218,7 +223,10 @@ class Geometry:
     def to_dict(self):
         """Return dictionary representation of the geometry"""
 
-        return {"type": self.type, "coordinates": self.coordinates.to_list()}
+        return {
+            "type": self.type,
+            "coordinates": self.coordinates.to_list() if self.coordinates else None,
+        }
 
     def __str__(self):
         """Return the informal string representation of the Geometry"""
@@ -267,7 +275,8 @@ class Feature:
         self.type = "Feature"
 
         # Setting the `geometry` property
-        self.geometry = Geometry(feature["geometry"])
+        geom = feature.get("geometry")
+        self.geometry = Geometry(geom) if geom else None
 
         # Setting the `properties` property
         self.properties = Properties(feature["properties"])
@@ -277,7 +286,7 @@ class Feature:
 
         return {
             "type": self.type,
-            "geometry": self.geometry.to_dict(),
+            "geometry": self.geometry.to_dict() if self.geometry else None,
             "properties": self.properties.to_dict(),
         }
 
