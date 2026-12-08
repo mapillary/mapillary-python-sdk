@@ -1,0 +1,28 @@
+# Dependabot security updates are turned on in the repository settings. This
+# file only groups them, so each ecosystem gets one pull request carrying all of
+# its fixes instead of one pull request per package, each rewriting the same
+# lockfile. open-pull-requests-limit: 0 turns off routine version updates;
+# security updates are not affected by it.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    groups:
+      docs-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    groups:
+      python-security:
+        applies-to: security-updates
+        patterns:
+          - "*"

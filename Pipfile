@@ -21,12 +21,15 @@ wheel = ">=0.46.2"
 build = ">=0.6.0.post1"
 pytest = ">=6.2.4"
 readme-renderer = ">=29.0"
-black = ">=26.3.1"
+black = ">=26.10.1"
 flake8 = ">=3.9.2"
 twine = ">=1.13.0"
 sphinx = ">=5.1.1"
 sphinx-autodoc-typehints = ">=1.12.0"
 pandas = "*"
+# python-dateutil (required by pandas) imports six, but re-locking drops six
+# from the lock (as it did in #202), which breaks the tests. Keep it explicit.
+six = "*"
 
 [pipenv]
 allow_prereleases = true
