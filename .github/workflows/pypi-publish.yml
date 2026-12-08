@@ -38,3 +38,8 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: ./dist/
+          # This job runs on every push to main, but only a push that bumps
+          # VERSION in setup.py has anything new to upload. PyPI rejects a
+          # version it already has, so without this every other merge fails
+          # with "400 File already exists". Skip those files instead.
+          skip-existing: true
