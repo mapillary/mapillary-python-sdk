@@ -20,7 +20,7 @@ import setuptools
 
 # Setup variables. Change as needed
 NAME = "mapillary"
-VERSION = "1.0.16"
+VERSION = "1.0.17"
 AUTHOR = "Christopher Beddow"
 AUTHOR_EMAIL = "support@mapillary.zendesk.com"
 LICENSE = "MIT"
