@@ -536,6 +536,7 @@ def normalize_list(coordinates: list, width: int = 4096, height: int = 4096) -> 
         if 0 <= coordinate_pair[0] <= 1 and 0 <= coordinate_pair[1] <= 1:
             # ... then append as is
             new_coordinates.append(coordinate_pair)
+            continue
 
         # Appending the coordinates
         new_coordinates.append(
