@@ -35,15 +35,22 @@ def date_to_unix_timestamp(date: str) -> int:
 
         >>> from utils.time_utils import date_to_unix_timestamp
         >>> date_to_unix_timestamp('2020-10-23')
-        ... "1603393200"
+        ... 1603411200000
     """
 
     # Returns the epoch current timestamp in milliseconds
     if date == "*":
         return int(datetime.datetime.now().timestamp()) * 1000
 
+    parsed = datetime.datetime.fromisoformat(date)
+
+    # Mapillary timestamps are in UTC, so a date without a UTC offset is read as UTC
+    # and not in the local timezone of the machine running the code
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=datetime.timezone.utc)
+
     # Return the epoch timestamp in miliseconds
-    return int(datetime.datetime.fromisoformat(date).timestamp()) * 1000
+    return int(parsed.timestamp()) * 1000
 
 
 def is_iso8601_datetime_format(date_time: str) -> bool:
