@@ -42,6 +42,13 @@ def date_to_unix_timestamp(date: str) -> int:
     if date == "*":
         return int(datetime.datetime.now().timestamp()) * 1000
 
+    # 'YYYY' and 'YYYY-MM' mean the start of that year or month, the way
+    # 'YYYY-MM-DD' means the start of that day; fromisoformat rejects them
+    if re.fullmatch(r"\d{4}", date):
+        date += "-01-01"
+    elif re.fullmatch(r"\d{4}-\d{2}", date):
+        date += "-01"
+
     parsed = datetime.datetime.fromisoformat(date)
 
     # Mapillary timestamps are in UTC, so a date without a UTC offset is read as UTC
