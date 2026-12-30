@@ -38,6 +38,13 @@ def test_date_with_offset_keeps_its_offset():
     assert date_to_unix_timestamp("2020-10-22T16:00:00-08:00") == MIDNIGHT_UTC_MS
 
 
+def test_year_and_month_mean_the_start_of_the_period():
+    jan_1 = calendar.timegm((2020, 1, 1, 0, 0, 0)) * 1000
+    oct_1 = calendar.timegm((2020, 10, 1, 0, 0, 0)) * 1000
+    assert date_to_unix_timestamp("2020") == jan_1
+    assert date_to_unix_timestamp("2020-10") == oct_1
+
+
 def test_star_returns_current_timestamp_in_milliseconds():
     assert abs(date_to_unix_timestamp("*") - time.time() * 1000) < 5000
 
